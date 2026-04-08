@@ -1,0 +1,53 @@
+---
+title: Introduction
+description: A Vue component library for previewing office documents in the browser — supports DOCX, XLSX, XLS, PDF, and PPTX files.
+---
+
+vue-office is a collection of Vue components that let you embed office document previews directly in your web application. Pass a file URL, `ArrayBuffer`, or `Blob` to any component and get a high-fidelity in-browser preview with no server-side conversion required.
+
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Install the packages for the file types you need
+  </Card>
+  <Card title="Quickstart" icon="rocket" href="/quickstart">
+    Get a working document preview in minutes
+  </Card>
+  <Card title="Vue Components" icon="vuejs" href="/components/docx">
+    Full API reference for all Vue components
+  </Card>
+  <Card title="Vanilla JS / React" icon="js" href="/js-preview/overview">
+    Use the framework-agnostic JS API
+  </Card>
+</CardGroup>
+
+## Supported file types
+
+| Package | File types | npm |
+|---|---|---|
+| `@vue-office/docx` | `.docx` | [![npm](https://img.shields.io/npm/v/@vue-office/docx)](https://www.npmjs.com/package/@vue-office/docx) |
+| `@vue-office/excel` | `.xlsx`, `.xls` | [![npm](https://img.shields.io/npm/v/@vue-office/excel)](https://www.npmjs.com/package/@vue-office/excel) |
+| `@vue-office/pdf` | `.pdf` | [![npm](https://img.shields.io/npm/v/@vue-office/pdf)](https://www.npmjs.com/package/@vue-office/pdf) |
+| `@vue-office/pptx` | `.pptx` | [![npm](https://img.shields.io/npm/v/@vue-office/pptx)](https://www.npmjs.com/package/@vue-office/pptx) |
+| `@js-preview/docx` | `.docx` | [![npm](https://img.shields.io/npm/v/@js-preview/docx)](https://www.npmjs.com/package/@js-preview/docx) |
+| `@js-preview/excel` | `.xlsx`, `.xls` | [![npm](https://img.shields.io/npm/v/@js-preview/excel)](https://www.npmjs.com/package/@js-preview/excel) |
+| `@js-preview/pdf` | `.pdf` | [![npm](https://img.shields.io/npm/v/@js-preview/pdf)](https://www.npmjs.com/package/@js-preview/pdf) |
+
+## Key features
+
+- **One library, all formats** — DOCX, Excel, PDF, and PPTX previews from a single ecosystem
+- **Vue 2 and Vue 3** — both versions are supported via `vue-demi`
+- **Framework agnostic** — `@js-preview/*` packages work with React, Svelte, vanilla JS, or any other framework
+- **Flexible source formats** — accepts a URL string, `ArrayBuffer`, or `Blob` as the document source
+- **Reactive** — the `src` prop is watched; updating it re-renders the preview automatically
+- **Virtual rendering for PDF** — large PDFs are rendered with a virtual list for smooth scrolling performance
+- **File download** — DOCX, Excel, and PDF components expose a `save()` method to download the currently-loaded file
+- **MIT licensed** — free for commercial use
+
+## How it works
+
+Each package bundles the best available open-source renderer for its file type:
+
+- **DOCX** — powered by [docx-preview](https://github.com/VolodymyrBaydalka/docxjs)
+- **Excel** — powered by [ExcelJS](https://github.com/exceljs/exceljs) and [x-data-spreadsheet](https://github.com/myliang/x-spreadsheet)
+- **PDF** — powered by [PDF.js](https://mozilla.github.io/pdf.js/) with a custom virtual-list scroll implementation
+- **PPTX** — powered by [pptx-preview](https://github.com/501351981/pptx-preview)

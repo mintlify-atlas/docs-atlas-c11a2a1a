@@ -1,0 +1,88 @@
+---
+title: "PPTX Component"
+description: VueOfficePptx component reference for previewing .pptx files.
+---
+
+`VueOfficePptx` renders PowerPoint presentations (`.pptx`) in the browser. It accepts a URL string or an `ArrayBuffer` as its source and re-renders automatically when `src` changes.
+
+<Note>
+  PPTX preview is powered by [pptx-preview](https://github.com/501351981/pptx-preview). There is no `@js-preview/pptx` package — the Vue component is the only way to preview PPTX files.
+</Note>
+
+## Installation
+
+```bash
+npm install @vue-office/pptx vue-demi@0.14.6
+```
+
+If you are using Vue 2.6 or below, also install:
+
+```bash
+npm install @vue/composition-api
+```
+
+## Usage
+
+```vue
+<template>
+  <vue-office-pptx
+    :src="pptx"
+    style="height: 100vh;"
+    @rendered="onRendered"
+    @error="onError"
+  />
+</template>
+
+<script>
+import VueOfficePptx from '@vue-office/pptx'
+
+export default {
+  components: { VueOfficePptx },
+  data() {
+    return {
+      pptx: 'https://example.com/presentation.pptx'
+    }
+  },
+  methods: {
+    onRendered(pptx) {
+      console.log('Rendering complete', pptx)
+    },
+    onError(e) {
+      console.error('Rendering failed', e)
+    }
+  }
+}
+</script>
+```
+
+You can also pass an `ArrayBuffer` to `src` using the same approach as the [DOCX component](/components/docx).
+
+## Props
+
+<ParamField path="src" type="String | ArrayBuffer | Blob" required>
+  The presentation source. Accepts a URL string (fetched internally) or an `ArrayBuffer`.
+</ParamField>
+
+<ParamField path="requestOptions" type="Object">
+  Options forwarded to the internal `fetch` call when `src` is a URL string. Use this to pass custom headers, credentials, or other `RequestInit` fields.
+
+  ```js
+  { headers: { Authorization: 'Bearer <token>' } }
+  ```
+</ParamField>
+
+<ParamField path="options" type="Object">
+  Rendering options for the presentation. All fields are optional.
+
+  | Option | Type | Description |
+  |---|---|---|
+  | `width` | `number` | Render width in pixels. Defaults to the container's measured width (or `960` if unavailable). |
+  | `height` | `number` | Render height in pixels. Defaults to the container's measured height (or `540` if unavailable). |
+</ParamField>
+
+## Events
+
+| Event | Payload | Description |
+|---|---|---|
+| `rendered` | `pptx` | Emitted when the presentation finishes rendering. Payload is the parsed pptx object returned by pptx-preview. |
+| `error` | `Error` | Emitted when fetching or rendering fails. |

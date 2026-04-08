@@ -1,0 +1,214 @@
+---
+title: "DOCX Component"
+description: VueOfficeDocx component reference for previewing .docx files.
+---
+
+`VueOfficeDocx` renders Word documents (`.docx`) directly in the browser. It accepts a URL string, an `ArrayBuffer`, or a `Blob` as its source and re-renders automatically whenever `src` changes.
+
+<Warning>
+  The DOCX component is built on top of the [docx-preview](https://github.com/VolodymyrBaydalka/docxjs) library. Rendering fidelity depends on that library's capabilities, and issues specific to docx-preview rendering are outside the scope of this component.
+</Warning>
+
+## Installation
+
+```bash
+npm install @vue-office/docx vue-demi@0.14.6
+```
+
+If you are using Vue 2.6 or below, also install:
+
+```bash
+npm install @vue/composition-api
+```
+
+## Usage
+
+<Tabs>
+  <Tab title="URL">
+    Pass a public URL string to `src`. The component fetches and renders the file automatically.
+
+    ```vue
+    <template>
+      <vue-office-docx
+        :src="docx"
+        style="height: 100vh;"
+        @rendered="onRendered"
+        @error="onError"
+      />
+    </template>
+
+    <script>
+    import VueOfficeDocx from '@vue-office/docx'
+    import '@vue-office/docx/lib/index.css'
+
+    export default {
+      components: { VueOfficeDocx },
+      data() {
+        return {
+          docx: 'https://static.shanhuxueyuan.com/test6.docx'
+        }
+      },
+      methods: {
+        onRendered() {
+          console.log('Rendering complete')
+        },
+        onError(e) {
+          console.error('Rendering failed', e)
+        }
+      }
+    }
+    </script>
+    ```
+  </Tab>
+  <Tab title="ArrayBuffer from API">
+    When the file is served from a POST endpoint or an API that returns a binary stream, fetch the `ArrayBuffer` manually and pass it to `src`.
+
+    ```vue
+    <template>
+      <vue-office-docx
+        :src="docx"
+        style="height: 100vh;"
+        @rendered="onRendered"
+      />
+    </template>
+
+    <script>
+    import VueOfficeDocx from '@vue-office/docx'
+    import '@vue-office/docx/lib/index.css'
+
+    export default {
+      components: { VueOfficeDocx },
+      data() {
+        return { docx: '' }
+      },
+      mounted() {
+        fetch('/api/file', { method: 'post' })
+          .then(res => res.arrayBuffer())
+          .then(buffer => {
+            this.docx = buffer
+          })
+      },
+      methods: {
+        onRendered() {
+          console.log('Rendering complete')
+        }
+      }
+    }
+    </script>
+    ```
+  </Tab>
+  <Tab title="File upload">
+    Read the uploaded file as an `ArrayBuffer` using `FileReader` and pass the result to `src`.
+
+    ```vue
+    <template>
+      <div>
+        <input type="file" @change="onFileChange" />
+        <vue-office-docx :src="src" />
+      </div>
+    </template>
+
+    <script>
+    import VueOfficeDocx from '@vue-office/docx'
+    import '@vue-office/docx/lib/index.css'
+
+    export default {
+      components: { VueOfficeDocx },
+      data() {
+        return { src: '' }
+      },
+      methods: {
+        onFileChange(event) {
+          const file = event.target.files[0]
+          const reader = new FileReader()
+          reader.readAsArrayBuffer(file)
+          reader.onload = () => {
+            this.src = reader.result
+          }
+        }
+      }
+    }
+    </script>
+    ```
+  </Tab>
+</Tabs>
+
+## Props
+
+<ParamField path="src" type="String | ArrayBuffer | Blob" required>
+  The document source. Accepts a URL string (fetched internally), an `ArrayBuffer`, or a `Blob` (e.g. from a file input or API response).
+</ParamField>
+
+<ParamField path="requestOptions" type="Object">
+  Options forwarded to the internal `fetch` call when `src` is a URL string. Use this to pass custom headers, credentials, or other `RequestInit` fields.
+
+  ```js
+  { headers: { Authorization: 'Bearer <token>' } }
+  ```
+</ParamField>
+
+<ParamField path="options" type="Object">
+  Rendering options passed directly to docx-preview. All fields are optional.
+
+  | Option | Type | Description |
+  |---|---|---|
+  | `inWrapper` | `boolean` | Wrap pages in a document-level container element. |
+  | `ignoreWidth` | `boolean` | Ignore page width from the document and use 100% of the container. |
+  | `ignoreHeight` | `boolean` | Ignore page height from the document. |
+  | `ignoreFonts` | `boolean` | Skip embedding document-specified fonts. |
+  | `breakPages` | `boolean` | Insert page breaks between pages. |
+  | `debug` | `boolean` | Output debug information to the console. |
+  | `experimental` | `boolean` | Enable experimental rendering features. |
+  | `className` | `string` | CSS class name added to the root element. |
+  | `trimXmlDeclaration` | `boolean` | Strip the XML declaration before parsing. |
+  | `renderHeaders` | `boolean` | Render page headers. |
+  | `renderFooters` | `boolean` | Render page footers. |
+  | `renderFootnotes` | `boolean` | Render footnotes. |
+  | `renderEndnotes` | `boolean` | Render endnotes. |
+  | `ignoreLastRenderedPageBreak` | `boolean` | Ignore the last rendered page break in the document. |
+  | `useBase64URL` | `boolean` | Use base64 data URLs for embedded images instead of object URLs. |
+  | `useMathMLPolyfill` | `boolean` | Apply a MathML polyfill for math rendering. |
+  | `renderChanges` | `boolean` | Render tracked changes (revisions). |
+</ParamField>
+
+## Events
+
+| Event | Payload | Description |
+|---|---|---|
+| `rendered` | — | Emitted when the document has finished rendering. |
+| `error` | `Error` | Emitted when fetching or rendering fails. Receives the error object. |
+
+```vue
+<vue-office-docx
+  :src="docx"
+  @rendered="() => console.log('done')"
+  @error="(e) => console.error(e)"
+/>
+```
+
+## Exposed methods
+
+These methods are available on the component instance via a template ref.
+
+### `save(fileName?)`
+
+Downloads the currently loaded document. If `fileName` is omitted, a timestamped default name is used.
+
+```vue
+<template>
+  <div>
+    <vue-office-docx ref="docxRef" :src="src" />
+    <button @click="download">Download</button>
+  </div>
+</template>
+
+<script>
+export default {
+  methods: {
+    download() {
+      this.$refs.docxRef.save('my-document.docx')
+    }
+  }
+}
+</script>
+```

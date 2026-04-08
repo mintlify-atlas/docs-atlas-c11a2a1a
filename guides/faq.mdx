@@ -1,0 +1,230 @@
+---
+title: 'FAQ'
+description: Frequently asked questions and troubleshooting for vue-office.
+---
+
+<AccordionGroup>
+
+  <Accordion title="How do I preview .xls files (old Excel format)?">
+    By default, `@vue-office/excel` expects `.xlsx` files. To enable support for the older `.xls` binary format, set `options.xls` to `true`:
+
+    ```vue
+    <template>
+        <vue-office-excel
+            :src="excel"
+            :options="{ xls: true }"
+            style="height: 100vh;"
+            @rendered="onRendered"
+            @error="onError"
+        />
+    </template>
+
+    <script>
+    import VueOfficeExcel from '@vue-office/excel'
+    import '@vue-office/excel/lib/index.css'
+
+    export default {
+        components: { VueOfficeExcel },
+        data() {
+            return {
+                excel: 'https://example.com/spreadsheet.xls'
+            }
+        },
+        methods: {
+            onRendered() { console.log('rendered') },
+            onError(e) { console.error(e) }
+        }
+    }
+    </script>
+    ```
+  </Accordion>
+
+  <Accordion title="The component renders nothing / stays blank. What's wrong?">
+    Work through these checks in order:
+
+    1. **`src` is empty on mount.** If `src` starts as an empty string and is populated asynchronously, ensure the value is set before or shortly after mount. The component skips initialization when `src` is falsy on mount.
+
+    2. **CSS is not imported.** The docx and excel components require their stylesheet to render correctly. Add the import to your entry file or the component that uses it:
+
+       ```javascript
+       import '@vue-office/docx/lib/index.css'
+       // or
+       import '@vue-office/excel/lib/index.css'
+       ```
+
+    3. **Container has zero height.** The component inherits its height from its parent. If the parent has no explicit height, the preview area collapses to zero. Add a height to the component or a parent element:
+
+       ```html
+       <vue-office-docx :src="src" style="height: 100vh;" />
+       ```
+
+    4. **CORS error with a URL source.** Open the browser's network tab and check for CORS-blocked requests. If the file server does not return the correct `Access-Control-Allow-Origin` header, switch to ArrayBuffer mode and fetch the file with your own code. See [Document source formats](/guides/src-formats).
+  </Accordion>
+
+  <Accordion title="How do I use vue-office with React?">
+    The `@vue-office/*` packages are Vue components and cannot be used directly in React. Use the framework-agnostic `@js-preview/*` packages instead. These are plain JavaScript classes that work in any environment.
+
+    See the [JS preview overview](/js-preview/overview) for installation instructions and usage examples.
+  </Accordion>
+
+  <Accordion title="How do I download the currently-previewed file?">
+    The DOCX, Excel, and PDF components expose a `save(fileName?)` method via their template ref. Call it to trigger a browser download of the file currently loaded in the preview.
+
+    ```vue
+    <template>
+        <div>
+            <button @click="download">Download</button>
+            <vue-office-docx ref="docxRef" :src="src" />
+        </div>
+    </template>
+
+    <script>
+    import VueOfficeDocx from '@vue-office/docx'
+    import '@vue-office/docx/lib/index.css'
+
+    export default {
+        components: { VueOfficeDocx },
+        data() {
+            return { src: 'https://example.com/document.docx' }
+        },
+        methods: {
+            download() {
+                this.$refs.docxRef.save('my-document.docx')
+            }
+        }
+    }
+    </script>
+    ```
+
+    If you omit the `fileName` argument, the component generates a timestamped name automatically (e.g. `vue-office-docx-1712345678000.docx`).
+  </Accordion>
+
+  <Accordion title="Can I preview password-protected PDFs?">
+    Yes. Pass `options.password` to the PDF component:
+
+    ```vue
+    <vue-office-pdf
+        :src="pdfUrl"
+        :options="{ password: 'yourpassword' }"
+        @rendered="onRendered"
+        @error="onError"
+    />
+    ```
+
+    The `options` object is forwarded to `pdfjsLib.getDocument`, so any option supported by pdf.js can be passed here.
+  </Accordion>
+
+  <Accordion title="How do I zoom in/out on PDFs?">
+    The PDF component exposes `setScale(scale)` and `getScale()` via its template ref. Call `setScale` with a numeric scale factor — `1` is the default, `2` is double size, `0.5` is half size.
+
+    ```vue
+    <template>
+        <div>
+            <button @click="zoomOut">−</button>
+            <button @click="zoomIn">+</button>
+            <vue-office-pdf ref="pdfRef" :src="pdf" style="height: 100vh;" />
+        </div>
+    </template>
+
+    <script>
+    import VueOfficePdf from '@vue-office/pdf'
+
+    export default {
+        components: { VueOfficePdf },
+        data() {
+            return {
+                pdf: 'https://example.com/document.pdf',
+                scale: 1
+            }
+        },
+        methods: {
+            zoomIn() {
+                this.scale = Math.min(this.scale + 0.25, 4)
+                this.$refs.pdfRef.setScale(this.scale)
+            },
+            zoomOut() {
+                this.scale = Math.max(this.scale - 0.25, 0.25)
+                this.$refs.pdfRef.setScale(this.scale)
+            }
+        }
+    }
+    </script>
+    ```
+
+    You can also set an initial scale via `options.defaultScale` or the `defaultScale` prop.
+  </Accordion>
+
+  <Accordion title="My Vue 2 project shows a composition API error. What should I do?">
+    vue-office uses the Composition API via `vue-demi`, which requires `@vue/composition-api` as a peer dependency in Vue 2.6 and below.
+
+    Install the package:
+
+    ```bash
+    npm install @vue/composition-api
+    ```
+
+    Then register the plugin before any vue-office component is used — typically at the top of your application entry file:
+
+    ```javascript
+    import Vue from 'vue'
+    import VueCompositionAPI from '@vue/composition-api'
+
+    Vue.use(VueCompositionAPI)
+    ```
+
+    <Warning>
+    `@vue/composition-api` must be registered before importing or using any `@vue-office/*` component. Importing a component before the plugin is registered will still throw the error.
+    </Warning>
+
+    Vue 2.7 includes the Composition API natively and does not require this step.
+  </Accordion>
+
+  <Accordion title="How do I handle loading and error states?">
+    All vue-office components emit two events: `rendered` (when the preview finishes rendering) and `error` (when loading or rendering fails). Use these to drive a loading indicator or an error message in your UI.
+
+    ```vue
+    <template>
+        <div>
+            <div v-if="loading" class="loading-indicator">Loading...</div>
+            <div v-if="errorMessage" class="error-message">{{ errorMessage }}</div>
+            <vue-office-docx
+                :src="src"
+                style="height: 100vh;"
+                @rendered="onRendered"
+                @error="onError"
+            />
+        </div>
+    </template>
+
+    <script>
+    import VueOfficeDocx from '@vue-office/docx'
+    import '@vue-office/docx/lib/index.css'
+
+    export default {
+        components: { VueOfficeDocx },
+        data() {
+            return {
+                src: 'https://example.com/document.docx',
+                loading: true,
+                errorMessage: ''
+            }
+        },
+        methods: {
+            onRendered() {
+                this.loading = false
+                this.errorMessage = ''
+            },
+            onError(error) {
+                this.loading = false
+                this.errorMessage = 'Failed to load document.'
+                console.error(error)
+            }
+        }
+    }
+    </script>
+    ```
+
+    Set `loading: true` before assigning a new `src` value to show the indicator while the next document loads.
+  </Accordion>
+
+</AccordionGroup>

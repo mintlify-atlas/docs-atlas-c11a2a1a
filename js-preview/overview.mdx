@@ -1,0 +1,113 @@
+---
+title: "Vanilla JS Overview"
+description: Use vue-office document previews in React, Svelte, vanilla JS, or any non-Vue framework.
+---
+
+The `@js-preview/*` packages expose the same rendering engines used by the Vue components, but through a plain JavaScript API. Use them when:
+
+- Your project is built with React, Svelte, Angular, or another non-Vue framework
+- You are in a Vue project but a `@vue-office/*` component is throwing errors
+- You need imperative control over when the preview initializes and tears down
+
+<Note>
+  There is no `@js-preview/pptx` package. PPTX preview is only available as the `@vue-office/pptx` Vue component.
+</Note>
+
+## Available packages
+
+<CardGroup cols={3}>
+  <Card title="@js-preview/docx" icon="file-word" href="/js-preview/docx">
+    Preview `.docx` Word documents in any framework.
+  </Card>
+  <Card title="@js-preview/excel" icon="file-excel" href="/js-preview/excel">
+    Preview `.xlsx` and `.xls` spreadsheets in any framework.
+  </Card>
+  <Card title="@js-preview/pdf" icon="file-pdf" href="/js-preview/pdf">
+    Preview `.pdf` documents in any framework.
+  </Card>
+</CardGroup>
+
+## Common pattern
+
+All three packages share the same three-step lifecycle:
+
+<Steps>
+  <Step title="Install and import">
+    Install the package and import the default export plus any required CSS.
+
+    ```bash
+    npm install @js-preview/docx
+    ```
+
+    ```js
+    import jsPreviewDocx from '@js-preview/docx'
+    import '@js-preview/docx/lib/index.css'
+    ```
+  </Step>
+  <Step title="Initialize">
+    Call `.init(container, options?, requestOptions?)` with a DOM element. This mounts the renderer into the container and returns a preview instance.
+
+    ```js
+    const previewer = jsPreviewDocx.init(container, options, requestOptions)
+    ```
+  </Step>
+  <Step title="Preview a document">
+    Call `.preview(src)` on the returned instance. `src` can be a URL string, an `ArrayBuffer`, or a `Blob`.
+
+    ```js
+    await previewer.preview('https://example.com/document.docx')
+    ```
+  </Step>
+  <Step title="Destroy when unmounting">
+    Call `.destroy()` to remove the rendered content from the DOM and release memory.
+
+    ```js
+    previewer.destroy()
+    ```
+  </Step>
+</Steps>
+
+## React example
+
+Use `useRef` for the container element and `useEffect` to manage the full lifecycle.
+
+```jsx React component
+import { useEffect, useRef } from 'react'
+import jsPreviewDocx from '@js-preview/docx'
+import '@js-preview/docx/lib/index.css'
+
+export default function DocxPreview({ src }) {
+  const containerRef = useRef(null)
+  const previewerRef = useRef(null)
+
+  useEffect(() => {
+    previewerRef.current = jsPreviewDocx.init(containerRef.current)
+    return () => {
+      previewerRef.current?.destroy()
+    }
+  }, [])
+
+  useEffect(() => {
+    if (src && previewerRef.current) {
+      previewerRef.current.preview(src)
+    }
+  }, [src])
+
+  return <div ref={containerRef} style={{ height: '100vh' }} />
+}
+```
+
+## Vanilla JS example
+
+```js vanilla JS
+import jsPreviewDocx from '@js-preview/docx'
+import '@js-preview/docx/lib/index.css'
+
+const container = document.getElementById('preview')
+const previewer = jsPreviewDocx.init(container)
+
+previewer.preview('https://example.com/document.docx')
+
+// When done, e.g. on page navigation:
+// previewer.destroy()
+```

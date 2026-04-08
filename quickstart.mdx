@@ -1,80 +1,163 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
+title: Quickstart
+description: Get a working document preview in your Vue app in a few minutes.
 ---
 
-## Get started in three steps
+This guide walks you through rendering a DOCX file preview using `@vue-office/docx`. The same steps apply to all other file types — swap the package name, component name, and CSS import as needed.
 
-Get your documentation site running locally and make your first customization.
+<Steps>
 
-### Step 1: Set up your local environment
+<Step title="Install the package">
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+<CodeGroup>
 
-### Step 2: Deploy your changes
+```bash npm
+npm install @vue-office/docx vue-demi@0.14.6
+```
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+```bash yarn
+yarn add @vue-office/docx vue-demi@0.14.6
+```
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+```bash pnpm
+pnpm add @vue-office/docx vue-demi@0.14.6
+```
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+</CodeGroup>
 
-### Step 3: Go live
+If you are on Vue 2.6 or below, also install `@vue/composition-api`:
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+```bash
+npm install @vue/composition-api
+```
+
+</Step>
+
+<Step title="Import the component and CSS">
+
+Import `VueOfficeDocx` and its stylesheet in your component file.
+
+```javascript
+import VueOfficeDocx from '@vue-office/docx'
+import '@vue-office/docx/lib/index.css'
+```
+
+</Step>
+
+<Step title="Add the component to your template">
+
+Pass a document URL (or `ArrayBuffer`/`Blob`) to the `:src` prop. The component fills the height you give it.
+
+<Note>
+The `src` prop accepts a URL string, an `ArrayBuffer`, or a `Blob`. You can pass a CDN URL, a `Blob` returned from a file input, or an `ArrayBuffer` fetched from an API endpoint.
+</Note>
+
+```vue
+<vue-office-docx
+    :src="docx"
+    style="height: 100vh;"
+    @rendered="rendered"
+/>
+```
+
+<Tip>
+See the [src formats guide](/guides/src-formats) for examples of loading files from a URL, a file input, and a binary API response.
+</Tip>
+
+</Step>
+
+<Step title="Handle events">
+
+The component emits `rendered` when the document has finished rendering and `error` if rendering fails.
+
+| Event | Payload | When it fires |
+|---|---|---|
+| `rendered` | — | Document rendered successfully |
+| `error` | `Error` | Document failed to load or render |
+
+</Step>
+
+</Steps>
+
+## Complete examples
+
+### Options API
+
+This is the full working example from the README, using a public DOCX URL.
+
+```vue
+<template>
+    <vue-office-docx
+        :src="docx"
+        style="height: 100vh;"
+        @rendered="rendered"
+    />
+</template>
+
+<script>
+import VueOfficeDocx from '@vue-office/docx'
+import '@vue-office/docx/lib/index.css'
+
+export default {
+    components:{
+        VueOfficeDocx
+    },
+    data(){
+        return {
+            docx: 'http://static.shanhuxueyuan.com/test6.docx'
+        }
+    },
+    methods:{
+        rendered(){
+            console.log("rendered")
+        }
+    }
+}
+</script>
+```
+
+### Composition API (`<script setup>`)
+
+```vue
+<template>
+    <vue-office-docx
+        :src="docx"
+        style="height: 100vh;"
+        @rendered="onRendered"
+        @error="onError"
+    />
+</template>
+
+<script setup>
+import { ref } from 'vue'
+import VueOfficeDocx from '@vue-office/docx'
+import '@vue-office/docx/lib/index.css'
+
+const docx = ref('http://static.shanhuxueyuan.com/test6.docx')
+
+function onRendered() {
+    console.log('rendered')
+}
+
+function onError(e) {
+    console.error('render failed', e)
+}
+</script>
+```
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
-
 <CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
+  <Card title="Installation" icon="download" href="/installation">
+    Full install instructions for all packages
+  </Card>
+  <Card title="DOCX component" icon="file-word" href="/components/docx">
+    All props, events, and methods for VueOfficeDocx
+  </Card>
+  <Card title="Excel component" icon="file-excel" href="/components/excel">
+    All props, events, and methods for VueOfficeExcel
+  </Card>
+  <Card title="Vanilla JS / React" icon="js" href="/js-preview/overview">
+    Use the framework-agnostic JS preview API
+  </Card>
 </CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>

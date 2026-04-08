@@ -1,0 +1,71 @@
+{
+  "projectType": "sdk-library",
+  "projectName": "vue-office",
+  "projectDescription": "A Vue component library for previewing office documents (DOCX, XLSX, XLS, PDF, PPTX) in the browser, with support for Vue 2, Vue 3, and non-Vue frameworks via vanilla JS.",
+  "theme": "palm",
+  "primaryColor": "#3B82F6",
+  "lightColor": "#EFF6FF",
+  "darkColor": "#1E3A5F",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Guide",
+        "groups": [
+          {
+            "group": "Getting Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Vue Components",
+            "pages": [
+              "components/docx",
+              "components/excel",
+              "components/pdf",
+              "components/pptx"
+            ]
+          },
+          {
+            "group": "Vanilla JS (Non-Vue)",
+            "pages": [
+              "js-preview/overview",
+              "js-preview/docx",
+              "js-preview/excel",
+              "js-preview/pdf"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/src-formats",
+              "guides/request-options",
+              "guides/faq"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Preview DOCX, XLSX, XLS, PDF, and PPTX files in the browser",
+    "Vue 2 and Vue 3 support via vue-demi",
+    "Vanilla JS API (@js-preview/*) for React and other non-Vue frameworks",
+    "Accepts URL strings, ArrayBuffer, or Blob as the src prop",
+    "Virtual list rendering for large PDFs for better performance",
+    "Reactive src prop — re-renders when the source changes",
+    "File download support via exposed save() method",
+    "Excel cell selection events and sheet-switching events"
+  ],
+  "publicApiSurface": [
+    "@vue-office/docx — VueOfficeDocx component (props: src, requestOptions, options; events: rendered, error)",
+    "@vue-office/excel — VueOfficeExcel component (props: src, requestOptions, options; events: rendered, error, switchSheet, cellSelected, cellsSelected)",
+    "@vue-office/pdf — VueOfficePdf component (props: src, requestOptions, staticFileUrl, options, defaultScale; events: rendered, error; methods: save, rerender, getScale, setScale)",
+    "@vue-office/pptx — VueOfficePptx component (props: src, requestOptions, options; events: rendered, error; methods: save, rerender)",
+    "@js-preview/docx — jsPreviewDocx.init(container, options?, requestOptions?) → { preview, save, setOptions, setRequestOptions, destroy }",
+    "@js-preview/excel — jsPreviewExcel.init(container, options?, requestOptions?) → { preview, save, setOptions, setRequestOptions, destroy }",
+    "@js-preview/pdf — jsPreviewPdf.init(container, options?, requestOptions?) → { preview, rerender, save, setOptions, setRequestOptions, destroy }"
+  ]
+}

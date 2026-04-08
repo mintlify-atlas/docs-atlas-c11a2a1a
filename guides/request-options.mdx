@@ -1,0 +1,111 @@
+---
+title: 'Request options'
+description: Configure custom HTTP headers, credentials, and other fetch settings for URL-based document loading.
+---
+
+When `src` is a URL string, vue-office fetches the file internally using the browser's `fetch` API. Use the `requestOptions` prop to customize that request — for example, to add an `Authorization` header or send cookies with the request.
+
+`requestOptions` is available on all `@vue-office/*` components and all `@js-preview/*` instances.
+
+## Common use cases
+
+### Authorization headers
+
+Pass a Bearer token or any other `Authorization` value in the headers object:
+
+```vue
+<template>
+    <vue-office-docx
+        :src="docxUrl"
+        :request-options="{ headers: { Authorization: 'Bearer YOUR_TOKEN' } }"
+        @rendered="onRendered"
+    />
+</template>
+
+<script>
+import VueOfficeDocx from '@vue-office/docx'
+import '@vue-office/docx/lib/index.css'
+
+export default {
+    components: { VueOfficeDocx },
+    data() {
+        return {
+            docxUrl: 'https://example.com/protected/document.docx'
+        }
+    },
+    methods: {
+        onRendered() {
+            console.log('rendered')
+        }
+    }
+}
+</script>
+```
+
+### Cookies and credentials
+
+Set `withCredentials: true` to include cookies in the request:
+
+```vue
+<vue-office-excel
+    :src="excelUrl"
+    :request-options="{ withCredentials: true }"
+    @rendered="onRendered"
+/>
+```
+
+### Custom headers
+
+Pass any additional HTTP headers your server requires:
+
+```vue
+<vue-office-pdf
+    :src="pdfUrl"
+    :request-options="{
+        headers: {
+            'X-Tenant-Id': 'acme',
+            'Accept-Language': 'en-US'
+        }
+    }"
+/>
+```
+
+## Using requestOptions with js-preview
+
+For the framework-agnostic `@js-preview/*` packages, pass `requestOptions` as the third argument to `init()`:
+
+```javascript
+import jsPreviewDocx from '@js-preview/docx'
+
+const container = document.getElementById('preview-container')
+
+const previewer = jsPreviewDocx.init(
+    container,
+    {},
+    { headers: { Authorization: 'Bearer YOUR_TOKEN' } }
+)
+
+previewer.preview('https://example.com/protected/document.docx')
+```
+
+## Updating credentials dynamically
+
+Call `setRequestOptions()` on the previewer instance to update the options after initialization. The new options will be applied on the next `preview()` call:
+
+```javascript
+previewer.setRequestOptions({
+    headers: { Authorization: `Bearer ${newToken}` }
+})
+
+previewer.preview(documentUrl)
+```
+
+For Vue components, you can pass a computed property or reactive object to `:request-options` and update it at any time.
+
+<Note>
+For PDF documents, `requestOptions.withCredentials` is forwarded directly to pdf.js (`pdfjsLib.getDocument`). For all other document types (docx, excel, pptx), `requestOptions` is passed to the browser's `fetch` call. The behavior of individual fields therefore depends on which underlying library handles the document type.
+</Note>
+
+<Tip>
+If the file URL requires complex authentication (multi-step OAuth, signed request bodies, or non-standard auth flows), fetch the file yourself and pass the resulting `ArrayBuffer` to `src` instead. This gives you full control over the HTTP request. See [Document source formats](/guides/src-formats) for an example.
+</Tip>

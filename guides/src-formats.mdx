@@ -1,0 +1,141 @@
+---
+title: 'Document source formats'
+description: Learn how to pass documents to vue-office components — via URL, ArrayBuffer, or Blob.
+---
+
+All vue-office components (`@vue-office/docx`, `@vue-office/excel`, `@vue-office/pdf`, `@vue-office/pptx`) and their corresponding `@js-preview/*` instances accept three source formats via the `src` prop or parameter. Choose the format that matches how your application obtains the file.
+
+<Tabs>
+  <Tab title="URL (string)">
+    Pass any HTTP or HTTPS URL that points directly to a document file. The component fetches the file automatically when the `src` prop is set or changes.
+
+    **When to use:** The document is hosted on a CDN or a public/authenticated file server that returns the file via a `GET` request.
+
+    **CORS:** If the file is on a different origin, the file server must include the appropriate `Access-Control-Allow-Origin` response headers. If you cannot control those headers, use ArrayBuffer mode instead and fetch the file yourself.
+
+    ```vue
+    <template>
+        <vue-office-docx
+            :src="docx"
+            style="height: 100vh;"
+            @rendered="rendered"
+        />
+    </template>
+
+    <script>
+    import VueOfficeDocx from '@vue-office/docx'
+    import '@vue-office/docx/lib/index.css'
+
+    export default {
+        components: { VueOfficeDocx },
+        data() {
+            return {
+                docx: 'http://static.shanhuxueyuan.com/test6.docx'
+            }
+        },
+        methods: {
+            rendered() {
+                console.log('rendered')
+            }
+        }
+    }
+    </script>
+    ```
+  </Tab>
+
+  <Tab title="ArrayBuffer (from API)">
+    Use an `ArrayBuffer` when your backend serves the file through a POST endpoint, requires custom authentication, or returns a binary stream rather than a static URL.
+
+    Fetch the file yourself and call `res.arrayBuffer()` to get the raw binary data, then assign it to the `src` prop.
+
+    **When to use:** The backend uses a non-GET method, requires a request body, or uses auth mechanisms that cannot be expressed as simple HTTP headers on a GET request.
+
+    ```vue
+    <template>
+        <vue-office-docx
+            :src="docx"
+            style="height: 100vh;"
+            @rendered="rendered"
+        />
+    </template>
+
+    <script>
+    import VueOfficeDocx from '@vue-office/docx'
+    import '@vue-office/docx/lib/index.css'
+
+    export default {
+        components: { VueOfficeDocx },
+        data() {
+            return {
+                docx: ''
+            }
+        },
+        mounted() {
+            fetch('YOUR_API_URL', { method: 'post' }).then(res => {
+                res.arrayBuffer().then(res => {
+                    this.docx = res
+                })
+            })
+        },
+        methods: {
+            rendered() {
+                console.log('rendered')
+            }
+        }
+    }
+    </script>
+    ```
+  </Tab>
+
+  <Tab title="Blob (file upload)">
+    Use a `Blob` or `ArrayBuffer` when the user selects a file locally with `<input type="file">`. Read the file with `FileReader` and assign the result to `src`.
+
+    **When to use:** Previewing a file before uploading it, or letting the user open a file from their device without a server round-trip.
+
+    ```vue
+    <template>
+        <div>
+            <input type="file" @change="changeHandle" />
+            <vue-office-docx :src="src" />
+        </div>
+    </template>
+
+    <script>
+    import VueOfficeDocx from '@vue-office/docx'
+    import '@vue-office/docx/lib/index.css'
+
+    export default {
+        components: { VueOfficeDocx },
+        data() {
+            return {
+                src: ''
+            }
+        },
+        methods: {
+            changeHandle(event) {
+                let file = event.target.files[0]
+                let fileReader = new FileReader()
+                fileReader.readAsArrayBuffer(file)
+                fileReader.onload = () => {
+                    this.src = fileReader.result
+                }
+            }
+        }
+    }
+    </script>
+    ```
+  </Tab>
+</Tabs>
+
+## Reactive updates
+
+Every vue-office component watches the `src` prop internally. Assigning a new value — regardless of format — automatically triggers a re-render without any additional configuration. You do not need to manually destroy and recreate the component.
+
+```javascript
+// Changing src at any point re-renders the preview automatically
+this.src = 'https://example.com/updated-document.docx'
+```
+
+<Note>
+When `src` is set to an empty string, `null`, or `undefined`, the component clears the current preview and renders an empty state.
+</Note>

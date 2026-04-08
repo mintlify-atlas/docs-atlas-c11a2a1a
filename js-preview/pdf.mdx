@@ -1,0 +1,180 @@
+---
+title: "@js-preview/pdf"
+description: Vanilla JS API for previewing .pdf files — works in React, Svelte, and any framework.
+---
+
+## Installation
+
+```bash
+npm install @js-preview/pdf
+```
+
+## Import
+
+```js
+import jsPreviewPdf from '@js-preview/pdf'
+```
+
+<Note>
+  `@js-preview/pdf` does not ship a CSS file. No stylesheet import is required.
+</Note>
+
+## API
+
+### `jsPreviewPdf.init(container, options?, requestOptions?)`
+
+Mounts the PDF renderer into a DOM element and returns a `JsPdfPreview` instance.
+
+<ParamField path="container" type="HTMLElement" required>
+  The DOM element to render the PDF into.
+</ParamField>
+
+<ParamField path="options" type="Options">
+  Rendering options. All fields are optional.
+
+  <Expandable title="Options fields">
+    <ParamField path="staticFileUrl" type="string">
+      Base URL for static assets (e.g. PDF.js worker files) when they are not served from the default location.
+    </ParamField>
+    <ParamField path="width" type="number">
+      Render width in pixels. Defaults to the container width.
+    </ParamField>
+    <ParamField path="httpHeaders" type="object">
+      HTTP headers forwarded to PDF.js when loading a URL-based source.
+    </ParamField>
+    <ParamField path="withCredentials" type="boolean">
+      Include cookies and credentials when fetching the PDF over HTTP.
+    </ParamField>
+    <ParamField path="password" type="string">
+      Password for password-protected PDF files.
+    </ParamField>
+    <ParamField path="cMapUrl" type="string">
+      URL of the CMap files directory used for CJK character support.
+    </ParamField>
+    <ParamField path="cMapPacked" type="boolean">
+      Whether the CMap files are in binary (packed) format.
+    </ParamField>
+    <ParamField path="data" type="BinaryData">
+      Pre-loaded binary PDF data. Use instead of `src` when you already have the raw bytes.
+    </ParamField>
+    <ParamField path="length" type="number">
+      Expected byte length of the PDF data, used as a hint when loading.
+    </ParamField>
+    <ParamField path="docBaseUrl" type="string">
+      Base URL used to resolve relative URLs inside the PDF document.
+    </ParamField>
+    <ParamField path="CMapReaderFactory" type="object">
+      Custom CMap reader factory passed directly to PDF.js.
+    </ParamField>
+    <ParamField path="useSystemFonts" type="boolean">
+      Allow PDF.js to use system fonts when embedded fonts are unavailable.
+    </ParamField>
+    <ParamField path="onError" type="function">
+      Callback invoked when a rendering error occurs.
+
+      ```ts
+      onError: (error: any) => void
+      ```
+    </ParamField>
+    <ParamField path="onRendered" type="function">
+      Callback invoked when the PDF has finished rendering.
+
+      ```ts
+      onRendered: () => void
+      ```
+    </ParamField>
+  </Expandable>
+</ParamField>
+
+<ParamField path="requestOptions" type="any">
+  Options forwarded to the internal `fetch` call when `src` is a URL. Accepts any value accepted by the `fetch` `RequestInit` interface.
+</ParamField>
+
+<Note>
+  `onError` and `onRendered` are callback functions inside the `options` object, not DOM events. Pass them when calling `init()`.
+</Note>
+
+### Instance methods
+
+#### `preview(src)`
+
+Load and render a PDF.
+
+```ts
+preview(src: string | ArrayBuffer | Blob): Promise<any>
+```
+
+#### `rerender()`
+
+Re-render the currently loaded PDF. Useful after resizing the container or changing options.
+
+```ts
+rerender(): Promise<any>
+```
+
+#### `save(fileName?)`
+
+Download the currently loaded PDF file.
+
+```ts
+save(fileName?: string): void
+```
+
+#### `setOptions(options)`
+
+Replace the current rendering options. Takes effect on the next `preview()` or `rerender()` call.
+
+```ts
+setOptions(options: Options): void
+```
+
+#### `setRequestOptions(requestOptions?)`
+
+Replace the fetch options used for URL-based sources.
+
+```ts
+setRequestOptions(requestOptions?: any): void
+```
+
+#### `destroy()`
+
+Remove the rendered content from the DOM and release all resources.
+
+```ts
+destroy(): void
+```
+
+## React example
+
+```jsx PdfPreview.jsx
+import { useEffect, useRef } from 'react'
+import jsPreviewPdf from '@js-preview/pdf'
+
+export default function PdfPreview({ src }) {
+  const containerRef = useRef(null)
+  const previewerRef = useRef(null)
+
+  useEffect(() => {
+    previewerRef.current = jsPreviewPdf.init(containerRef.current, {
+      onRendered: () => {
+        console.log('PDF rendered')
+      },
+      onError: (err) => {
+        console.error('PDF render error:', err)
+      },
+    })
+
+    return () => {
+      previewerRef.current?.destroy()
+    }
+  }, [])
+
+  useEffect(() => {
+    if (src && previewerRef.current) {
+      previewerRef.current.preview(src)
+    }
+  }, [src])
+
+  return <div ref={containerRef} style={{ height: '100vh', overflow: 'auto' }} />
+}
+```

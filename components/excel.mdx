@@ -1,0 +1,156 @@
+---
+title: "Excel Component"
+description: VueOfficeExcel component reference for previewing .xlsx and .xls files.
+---
+
+`VueOfficeExcel` renders Excel spreadsheets (`.xlsx` and `.xls`) in the browser with full cell, style, and image support. It accepts a URL string, an `ArrayBuffer`, or a `Blob` as its source.
+
+<Note>
+  When previewing `.xls` files (older Excel format), set `options.xls = true`. Without this flag the component expects the newer `.xlsx` format and parsing will fail.
+</Note>
+
+## Installation
+
+```bash
+npm install @vue-office/excel vue-demi@0.14.6
+```
+
+If you are using Vue 2.6 or below, also install:
+
+```bash
+npm install @vue/composition-api
+```
+
+## Usage
+
+```vue
+<template>
+  <vue-office-excel
+    :src="excel"
+    style="height: 100vh;"
+    @rendered="onRendered"
+    @error="onError"
+  />
+</template>
+
+<script>
+import VueOfficeExcel from '@vue-office/excel'
+import '@vue-office/excel/lib/index.css'
+
+export default {
+  components: { VueOfficeExcel },
+  data() {
+    return {
+      excel: 'https://static.shanhuxueyuan.com/demo/excel.xlsx'
+    }
+  },
+  methods: {
+    onRendered() {
+      console.log('Rendering complete')
+    },
+    onError(e) {
+      console.error('Rendering failed', e)
+    }
+  }
+}
+</script>
+```
+
+You can also pass an `ArrayBuffer` or `Blob` to `src` using the same approach as the [DOCX component](/components/docx).
+
+## Props
+
+<ParamField path="src" type="String | ArrayBuffer | Blob" required>
+  The spreadsheet source. Accepts a URL string (fetched internally), an `ArrayBuffer`, or a `Blob`.
+</ParamField>
+
+<ParamField path="requestOptions" type="Object">
+  Options forwarded to the internal `fetch` call when `src` is a URL string. Use this to pass custom headers, credentials, or other `RequestInit` fields.
+
+  ```js
+  { headers: { Authorization: 'Bearer <token>' } }
+  ```
+</ParamField>
+
+<ParamField path="options" type="Object">
+  Spreadsheet rendering options. All fields are optional.
+
+  | Option | Type | Default | Description |
+  |---|---|---|---|
+  | `xls` | `boolean` | `false` | Set to `true` when loading `.xls` (Excel 97–2003) files. |
+  | `minColLength` | `number` | `20` | Minimum number of columns rendered per sheet. |
+  | `minRowLength` | `number` | — | Minimum number of rows rendered per sheet. |
+  | `showContextmenu` | `boolean` | `false` | Show the right-click context menu on cells. |
+  | `beforeTransformData` | `function` | — | Hook called with the raw `workbook` object before it is transformed into spreadsheet data. Return the (optionally modified) workbook. |
+  | `transformData` | `function` | — | Hook called with the transformed spreadsheet data array. Return the (optionally modified) data. |
+</ParamField>
+
+## Events
+
+| Event | Payload | Description |
+|---|---|---|
+| `rendered` | — | Emitted when the spreadsheet finishes rendering. |
+| `error` | `Error` | Emitted when fetching or rendering fails. |
+| `switchSheet` | `number` | Emitted when the active sheet changes. Payload is the zero-based index of the newly selected sheet. |
+| `cellSelected` | `{ cell, rowIndex, columnIndex }` | Emitted when the user selects a single cell. |
+| `cellsSelected` | `{ cell, startRowIndex, startColumnIndex, endRowIndex, endColumnIndex }` | Emitted when the user selects a range of cells. |
+
+### Handling sheet switches
+
+Use the `switchSheet` event to react whenever the user navigates between sheets:
+
+```vue
+<template>
+  <vue-office-excel
+    :src="excel"
+    style="height: 100vh;"
+    @switchSheet="onSwitchSheet"
+  />
+</template>
+
+<script>
+import VueOfficeExcel from '@vue-office/excel'
+import '@vue-office/excel/lib/index.css'
+
+export default {
+  components: { VueOfficeExcel },
+  data() {
+    return {
+      excel: 'https://static.shanhuxueyuan.com/demo/excel.xlsx'
+    }
+  },
+  methods: {
+    onSwitchSheet(index) {
+      console.log('Active sheet index:', index)
+    }
+  }
+}
+</script>
+```
+
+## Exposed methods
+
+These methods are available on the component instance via a template ref.
+
+### `save(fileName?)`
+
+Downloads the currently loaded file. If `fileName` is omitted, a timestamped default name is used.
+
+```vue
+<template>
+  <div>
+    <vue-office-excel ref="excelRef" :src="src" />
+    <button @click="download">Download</button>
+  </div>
+</template>
+
+<script>
+export default {
+  methods: {
+    download() {
+      this.$refs.excelRef.save('report.xlsx')
+    }
+  }
+}
+</script>
+```

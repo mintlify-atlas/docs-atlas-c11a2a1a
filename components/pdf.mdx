@@ -1,0 +1,163 @@
+---
+title: "PDF Component"
+description: VueOfficePdf component reference for previewing .pdf files.
+---
+
+`VueOfficePdf` renders PDF documents in the browser using [PDF.js](https://mozilla.github.io/pdf.js/). It accepts a URL string, an `ArrayBuffer`, or a `Blob` as its source and supports zoom control through exposed methods.
+
+<Tip>
+  The component uses virtual list rendering: only the pages visible in the viewport (plus a small buffer) are rendered as canvas elements at any given time. This keeps memory usage and initial render time low even for large PDFs with hundreds of pages.
+</Tip>
+
+## Installation
+
+```bash
+npm install @vue-office/pdf vue-demi@0.14.6
+```
+
+If you are using Vue 2.6 or below, also install:
+
+```bash
+npm install @vue/composition-api
+```
+
+## Usage
+
+```vue
+<template>
+  <vue-office-pdf
+    :src="pdf"
+    style="height: 100vh;"
+    @rendered="onRendered"
+    @error="onError"
+  />
+</template>
+
+<script>
+import VueOfficePdf from '@vue-office/pdf'
+
+export default {
+  components: { VueOfficePdf },
+  data() {
+    return {
+      pdf: 'https://static.shanhuxueyuan.com/test.pdf'
+    }
+  },
+  methods: {
+    onRendered() {
+      console.log('Rendering complete')
+    },
+    onError(e) {
+      console.error('Rendering failed', e)
+    }
+  }
+}
+</script>
+```
+
+You can also pass an `ArrayBuffer` or `Blob` to `src` using the same approach as the [DOCX component](/components/docx).
+
+## Props
+
+<ParamField path="src" type="String | ArrayBuffer | Blob" required>
+  The PDF source. Accepts a URL string (loaded via PDF.js directly), an `ArrayBuffer`, or a `Blob`.
+</ParamField>
+
+<ParamField path="requestOptions" type="Object">
+  Options forwarded when fetching the PDF. Supports `withCredentials` for cross-origin authenticated requests.
+
+  ```js
+  { withCredentials: true }
+  ```
+</ParamField>
+
+<ParamField path="staticFileUrl" type="String" default="https://unpkg.com/pdfjs-dist@3.1.81/">
+  Base URL for PDF.js static assets (character maps, etc.). Override this to self-host the assets or use a private CDN. The URL must end with a trailing slash.
+</ParamField>
+
+<ParamField path="defaultScale" type="Number" default="1">
+  Initial zoom scale applied when the document first loads. A value of `1` means 100% (fit to container). Use values greater than `1` to zoom in on load.
+</ParamField>
+
+<ParamField path="options" type="Object">
+  Additional PDF rendering options. All fields are optional.
+
+  | Option | Type | Description |
+  |---|---|---|
+  | `width` | `number` | Fixed width (in pixels) for each rendered page. Overrides the automatic container-fit sizing. |
+  | `gap` | `number` | Vertical gap in pixels between pages. Defaults to `10`. |
+  | `defaultScale` | `number` | Initial zoom scale (same as the `defaultScale` prop — prefer the prop). |
+  | `cMapUrl` | `string` | Custom URL for PDF.js character map files. Overrides the `staticFileUrl`-derived path. |
+  | `cMapPacked` | `boolean` | Whether the character map files are in binary (packed) format. |
+  | `enableXfa` | `boolean` | Enable XFA form rendering. |
+  | `withCredentials` | `boolean` | Send cookies with cross-origin requests. |
+  | `password` | `string` | Password for encrypted PDF files. |
+</ParamField>
+
+## Events
+
+| Event | Payload | Description |
+|---|---|---|
+| `rendered` | — | Emitted each time a batch of visible pages finishes rendering (including on scroll). |
+| `error` | `Error` | Emitted when loading or rendering fails. |
+
+## Exposed methods
+
+These methods are available on the component instance via a template ref.
+
+### `save(fileName?)`
+
+Downloads the currently loaded PDF. If `fileName` is omitted, a timestamped default name is used.
+
+### `rerender()`
+
+Forces a re-render of the currently visible pages. Useful after a container resize.
+
+### `getScale()`
+
+Returns a reactive ref holding the current zoom scale value.
+
+### `setScale(scale)`
+
+Sets the zoom scale and triggers a full re-render. `scale` is a number (e.g. `1.5` for 150%).
+
+## Zoom control
+
+Use `setScale` and `getScale` to build custom zoom controls:
+
+```vue
+<template>
+  <div style="display: flex; flex-direction: column; height: 100vh;">
+    <div>
+      <button @click="zoomOut">−</button>
+      <span>{{ scale }}×</span>
+      <button @click="zoomIn">+</button>
+    </div>
+    <vue-office-pdf ref="pdfRef" :src="pdf" style="flex: 1;" />
+  </div>
+</template>
+
+<script>
+import VueOfficePdf from '@vue-office/pdf'
+
+export default {
+  components: { VueOfficePdf },
+  data() {
+    return {
+      pdf: 'https://static.shanhuxueyuan.com/test.pdf',
+      scale: 1
+    }
+  },
+  methods: {
+    zoomIn() {
+      this.scale = Math.min(this.scale + 0.25, 4)
+      this.$refs.pdfRef.setScale(this.scale)
+    },
+    zoomOut() {
+      this.scale = Math.max(this.scale - 0.25, 0.25)
+      this.$refs.pdfRef.setScale(this.scale)
+    }
+  }
+}
+</script>
+```

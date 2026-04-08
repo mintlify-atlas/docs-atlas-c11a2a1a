@@ -1,0 +1,243 @@
+---
+title: Installation
+description: Install the vue-office packages for the file types you need.
+---
+
+vue-office is split into separate packages — one per file type. Install only the packages you need.
+
+<Steps>
+
+<Step title="Install a package">
+
+Each package requires `vue-demi@0.14.6` as a peer dependency. Choose the packages for the file types your app needs.
+
+<CodeGroup>
+
+```bash docx (npm)
+npm install @vue-office/docx vue-demi@0.14.6
+```
+
+```bash docx (yarn)
+yarn add @vue-office/docx vue-demi@0.14.6
+```
+
+```bash docx (pnpm)
+pnpm add @vue-office/docx vue-demi@0.14.6
+```
+
+</CodeGroup>
+
+<CodeGroup>
+
+```bash excel (npm)
+npm install @vue-office/excel vue-demi@0.14.6
+```
+
+```bash excel (yarn)
+yarn add @vue-office/excel vue-demi@0.14.6
+```
+
+```bash excel (pnpm)
+pnpm add @vue-office/excel vue-demi@0.14.6
+```
+
+</CodeGroup>
+
+<CodeGroup>
+
+```bash pdf (npm)
+npm install @vue-office/pdf vue-demi@0.14.6
+```
+
+```bash pdf (yarn)
+yarn add @vue-office/pdf vue-demi@0.14.6
+```
+
+```bash pdf (pnpm)
+pnpm add @vue-office/pdf vue-demi@0.14.6
+```
+
+</CodeGroup>
+
+<CodeGroup>
+
+```bash pptx (npm)
+npm install @vue-office/pptx vue-demi@0.14.6
+```
+
+```bash pptx (yarn)
+yarn add @vue-office/pptx vue-demi@0.14.6
+```
+
+```bash pptx (pnpm)
+pnpm add @vue-office/pptx vue-demi@0.14.6
+```
+
+</CodeGroup>
+
+</Step>
+
+<Step title="Install @vue/composition-api (Vue 2.6 and below only)">
+
+If you are using Vue 2.6 or an earlier 2.x release, you also need `@vue/composition-api`. Vue 2.7+ and Vue 3 do not require this step.
+
+<CodeGroup>
+
+```bash npm
+npm install @vue/composition-api
+```
+
+```bash yarn
+yarn add @vue/composition-api
+```
+
+```bash pnpm
+pnpm add @vue/composition-api
+```
+
+</CodeGroup>
+
+<Note>
+`@vue/composition-api` is declared as an optional peer dependency on all `@vue-office/*` packages. The packages detect your Vue version at install time and configure themselves automatically.
+</Note>
+
+</Step>
+
+<Step title="Register the component">
+
+You can register any vue-office component globally in your app entry point, or locally inside a single SFC.
+
+<Tabs>
+
+<Tab title="Vue 3">
+
+**Global registration**
+
+```javascript main.js
+import { createApp } from 'vue'
+import App from './App.vue'
+import VueOfficeDocx from '@vue-office/docx'
+import '@vue-office/docx/lib/index.css'
+
+const app = createApp(App)
+app.component('VueOfficeDocx', VueOfficeDocx)
+app.mount('#app')
+```
+
+**Local registration**
+
+```vue MyComponent.vue
+<script>
+import VueOfficeDocx from '@vue-office/docx'
+import '@vue-office/docx/lib/index.css'
+
+export default {
+  components: {
+    VueOfficeDocx
+  }
+}
+</script>
+```
+
+</Tab>
+
+<Tab title="Vue 2">
+
+**Global registration**
+
+```javascript main.js
+import Vue from 'vue'
+import App from './App.vue'
+import VueOfficeDocx from '@vue-office/docx'
+import '@vue-office/docx/lib/index.css'
+
+Vue.component('VueOfficeDocx', VueOfficeDocx)
+
+new Vue({ render: h => h(App) }).$mount('#app')
+```
+
+**Local registration**
+
+```vue MyComponent.vue
+<script>
+import VueOfficeDocx from '@vue-office/docx'
+import '@vue-office/docx/lib/index.css'
+
+export default {
+  components: {
+    VueOfficeDocx
+  }
+}
+</script>
+```
+
+</Tab>
+
+</Tabs>
+
+The same pattern applies to all packages — replace the import path and component name as needed:
+
+| Package | Component name | CSS import |
+|---|---|---|
+| `@vue-office/docx` | `VueOfficeDocx` | `@vue-office/docx/lib/index.css` |
+| `@vue-office/excel` | `VueOfficeExcel` | `@vue-office/excel/lib/index.css` |
+| `@vue-office/pdf` | `VueOfficePdf` | _(no CSS required)_ |
+| `@vue-office/pptx` | `VueOfficePptx` | _(no CSS required)_ |
+
+</Step>
+
+</Steps>
+
+## Vanilla JS / framework-agnostic packages
+
+If you are not using Vue, install the `@js-preview/*` packages instead. These have no Vue dependency and work with React, Svelte, vanilla JS, or any other framework.
+
+<CodeGroup>
+
+```bash docx (npm)
+npm install @js-preview/docx
+```
+
+```bash docx (yarn)
+yarn add @js-preview/docx
+```
+
+```bash docx (pnpm)
+pnpm add @js-preview/docx
+```
+
+</CodeGroup>
+
+<CodeGroup>
+
+```bash excel (npm)
+npm install @js-preview/excel
+```
+
+```bash excel (yarn)
+yarn add @js-preview/excel
+```
+
+```bash excel (pnpm)
+pnpm add @js-preview/excel
+```
+
+</CodeGroup>
+
+<CodeGroup>
+
+```bash pdf (npm)
+npm install @js-preview/pdf
+```
+
+```bash pdf (yarn)
+yarn add @js-preview/pdf
+```
+
+```bash pdf (pnpm)
+pnpm add @js-preview/pdf
+```
+
+</CodeGroup>
+
+See the [JS preview guide](/js-preview/overview) for usage examples.
